@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   "src/components/AtivosPage.jsx": {
-    "mtime": 1795717043.7706118,
-    "seen": 1795804149.1309392,
-    "ast_hash": "cc40152e81cc2fd2bec46cd8ec17d5cd",
+    "mtime": 1796153654.0691712,
+    "seen": 1796154265.6902318,
+    "ast_hash": "ede159d8344aadd4fc0a129f5d28accd",
     "semantic_hash": ""
   },
   "src/components/CadeiaPage.jsx": {
@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "src/components/maps/side/MapMarkersAndPopups.jsx": {
-    "mtime": 1795806007.9469795,
-    "seen": 1795806185.1357658,
-    "ast_hash": "24f681e67759c0a7f18cbf73bfbe6c4d",
+    "mtime": 1796154030.3134236,
+    "seen": 1796154265.6957352,
+    "ast_hash": "eaecfa65edff28ebf0f98f49ff710e91",
     "semantic_hash": ""
   },
   "src/components/maps/side/mapGeoUtils.js": {
@@ -342,9 +342,9 @@
     "semantic_hash": ""
   },
   "src/components/ui/DetailIsland.jsx": {
-    "mtime": 1795632697.8226762,
-    "seen": 1795804149.1309392,
-    "ast_hash": "8673e4c9406b62b32793a7f16b8e29dc",
+    "mtime": 1796153886.7807808,
+    "seen": 1796154265.6976805,
+    "ast_hash": "016aedb17e4ca127f48f1026d738d3fa",
     "semantic_hash": ""
   },
   "src/components/ui/Dialog.jsx": {
@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "src/context/DataContext.jsx": {
-    "mtime": 1795622773.1321466,
-    "seen": 1795804149.1309392,
-    "ast_hash": "8fdbc2ebd84fb841d7b74ddd893578ec",
+    "mtime": 1796153651.2421837,
+    "seen": 1796154265.7023761,
+    "ast_hash": "871f1e7b026643e8d706843c9a8adff9",
     "semantic_hash": ""
   },
   "src/context/TelemetryContext.jsx": {
@@ -639,6 +639,18 @@
     "mtime": 1794593624.5842335,
     "seen": 1795804149.1309392,
     "ast_hash": "a80072a42602ca761e2438b392e1b4af",
+    "semantic_hash": ""
+  },
+  "ativos_enrichment_report.json": {
+    "mtime": 1796153402.3889203,
+    "seen": 1796154265.6862388,
+    "ast_hash": "bfeda12a135413a67179cf6be6da888a",
+    "semantic_hash": ""
+  },
+  "scripts/enrichAtivosImagesAndCoords.mjs": {
+    "mtime": 1796148277.5983899,
+    "seen": 1796154265.6872356,
+    "ast_hash": "d1e68d2da30b941f2ed0f070de50c638",
     "semantic_hash": ""
   },
   "package-lock.json": {
