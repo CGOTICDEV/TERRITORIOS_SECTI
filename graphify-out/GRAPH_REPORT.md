@@ -1,7 +1,7 @@
 # Graph Report - TERRITORIOS_SECTI  (2026-12-01)
 
 ## Corpus Check
-- 104 files · ~167,857 words
+- 104 files · ~167,697 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 2, .example 1, .xml 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c3d35a10`
+- Built from commit: `003963e6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

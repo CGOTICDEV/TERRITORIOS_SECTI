@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "src/components/maps/side/MapMarkersAndPopups.jsx": {
-    "mtime": 1796154030.3134236,
-    "seen": 1796154265.6957352,
-    "ast_hash": "eaecfa65edff28ebf0f98f49ff710e91",
+    "mtime": 1796154459.5928395,
+    "seen": 1796154539.013671,
+    "ast_hash": "5f111bbe6ccd745216e3da88286c118c",
     "semantic_hash": ""
   },
   "src/components/maps/side/mapGeoUtils.js": {
@@ -651,6 +651,12 @@
     "mtime": 1796148277.5983899,
     "seen": 1796154265.6872356,
     "ast_hash": "d1e68d2da30b941f2ed0f070de50c638",
+    "semantic_hash": ""
+  },
+  "scripts/setup_ativos_imagens.sql": {
+    "mtime": 1796143143.3951938,
+    "seen": 1796154539.013671,
+    "ast_hash": "d74abddeaceb1d3beb2078f2978f5a92",
     "semantic_hash": ""
   },
   "package-lock.json": {
