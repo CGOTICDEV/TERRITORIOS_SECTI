@@ -21,8 +21,8 @@ export const useData = () => {
   return context || {};
 };
 
-const CACHE_KEY = '@SectiPainel_Data_v16_SUPABASE_PROD';
-const LEGACY_CACHE_KEY = '@SectiPainel_Data_v15_SUPABASE_PROD';
+const CACHE_KEY = '@SectiPainel_Data_v17_SUPABASE_PROD';
+const LEGACY_CACHE_KEY = '@SectiPainel_Data_v16_SUPABASE_PROD';
 const CACHE_TIME_MS = 10 * 60 * 1000;
 
 export const DataProvider = ({ children }) => {

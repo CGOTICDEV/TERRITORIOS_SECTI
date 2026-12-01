@@ -11,6 +11,13 @@ import { formatInstituicaoLabel } from '../../../utils/instituicoes';
 
 export function SingleAssetPopupContent({ ativo, filtroSemiarido = false }) {
   const { isDark } = useTheme();
+  const [imgFailed, setImgFailed] = useState(false);
+  const photoUrl = ativo?.imagemUrl || ativo?.imagem_url || null;
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [ativo?.id, photoUrl]);
+
   if (!ativo) return null;
 
   const semantic = getSemanticColors(isDark);
@@ -18,52 +25,67 @@ export function SingleAssetPopupContent({ ativo, filtroSemiarido = false }) {
     ? getSemiaridoPointColor(isDark ? (ativo.corHexDark || ativo.corHex) : ativo.corHex, ativo.tipo || ativo.shortTipo || ativo.nome, isDark)
     : (isDark ? (ativo.corHexDark || ativo.corHex || semantic.primaryLight) : (ativo.corHex || semantic.primaryBase));
   const terrName = ativo.territorio ? String(ativo.territorio).replace(/^Território de Identidade\s+/i, '') : '';
+  const showPhoto = Boolean(photoUrl && !imgFailed);
 
   return (
     <div
       data-no-map-zoom="true"
-      className="p-3.5 min-w-[220px] max-w-[275px] flex flex-col gap-2 font-sans bg-surface text-text-primary select-text"
+      className={`${showPhoto ? 'w-[248px]' : 'min-w-[220px] max-w-[275px]'} flex flex-col font-sans bg-surface text-text-primary select-text`}
     >
-      <div className="flex items-center gap-2 pr-6">
-        <span
-          className="w-2 h-2 rounded-full shrink-0"
-          style={{ backgroundColor: dotColor }}
-        />
-        <span className="text-[11px] font-medium text-text-muted truncate">
-          {ativo.shortTipo || ativo.tipo}
-        </span>
-      </div>
+      {showPhoto && (
+        <div className="w-full h-[112px] bg-zinc-100 dark:bg-zinc-800 overflow-hidden shrink-0 border-b border-border/60">
+          <img
+            src={photoUrl}
+            alt={ativo.nome || ativo.entidade || 'Foto do ativo'}
+            loading="lazy"
+            onError={() => setImgFailed(true)}
+            className="w-full h-full object-cover block"
+          />
+        </div>
+      )}
 
-      <h4 className="font-semibold text-text-primary text-sm leading-snug tracking-tight">
-        {ativo.nome || ativo.entidade}
-      </h4>
-
-      <p className="text-xs text-text-secondary truncate">
-        <span className="font-medium text-text-primary">{ativo.municipio}</span>
-        {terrName ? ` · ${terrName}` : ''}
-      </p>
-
-      {ativo.nome_instituicao && (
-        <div
-          className="flex items-center gap-1.5 text-xs text-text-secondary"
-          title={formatInstituicaoLabel(ativo.nome_instituicao, ativo.sigla_instituicao)}
-        >
-          <Building2 size={12} className="shrink-0 text-text-muted" />
-          <span className="truncate">
-            {formatInstituicaoLabel(ativo.nome_instituicao, ativo.sigla_instituicao)}
+      <div className="p-3.5 flex flex-col gap-2">
+        <div className={`flex items-center gap-2 ${showPhoto ? '' : 'pr-6'}`}>
+          <span
+            className="w-2 h-2 rounded-full shrink-0"
+            style={{ backgroundColor: dotColor }}
+          />
+          <span className="text-[11px] font-medium text-text-muted truncate">
+            {ativo.shortTipo || ativo.tipo}
           </span>
         </div>
-      )}
 
-      {ativo.rnp && (
-        <div className={`inline-flex items-center gap-1.5 w-fit text-[11px] font-medium px-2 py-0.5 rounded-md ${filtroSemiarido
-          ? 'text-amber-800 dark:text-amber-300 bg-amber-500/10'
-          : 'text-info-600 dark:text-info-400 bg-info-500/10'
-          }`}>
-          <span className={`w-1.5 h-1.5 rounded-full ${filtroSemiarido ? 'bg-amber-600' : 'bg-info-500'}`} />
-          <span>Ponto de Presença / Conexão RNP</span>
-        </div>
-      )}
+        <h4 className="font-semibold text-text-primary text-sm leading-snug tracking-tight">
+          {ativo.nome || ativo.entidade}
+        </h4>
+
+        <p className="text-xs text-text-secondary truncate">
+          <span className="font-medium text-text-primary">{ativo.municipio}</span>
+          {terrName ? ` · ${terrName}` : ''}
+        </p>
+
+        {ativo.nome_instituicao && (
+          <div
+            className="flex items-center gap-1.5 text-xs text-text-secondary"
+            title={formatInstituicaoLabel(ativo.nome_instituicao, ativo.sigla_instituicao)}
+          >
+            <Building2 size={12} className="shrink-0 text-text-muted" />
+            <span className="truncate">
+              {formatInstituicaoLabel(ativo.nome_instituicao, ativo.sigla_instituicao)}
+            </span>
+          </div>
+        )}
+
+        {ativo.rnp && (
+          <div className={`inline-flex items-center gap-1.5 w-fit text-[11px] font-medium px-2 py-0.5 rounded-md ${filtroSemiarido
+            ? 'text-amber-800 dark:text-amber-300 bg-amber-500/10'
+            : 'text-info-600 dark:text-info-400 bg-info-500/10'
+            }`}>
+            <span className={`w-1.5 h-1.5 rounded-full ${filtroSemiarido ? 'bg-amber-600' : 'bg-info-500'}`} />
+            <span>Ponto de Presença / Conexão RNP</span>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -154,6 +176,7 @@ export function SingleUniversityPopupContent({ ativo }) {
 }
 
 export const SingleAssetMarkerItem = React.memo(function SingleAssetMarkerItem({ elem, ativo, setPinnedAssetId, onAssetClick, onAssetHover, onSelectIES = null, isSelected, mode, filtroSemiarido = false, getSegmentColor = null }) {
+  const map = useMap();
   const { isDark } = useTheme();
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const isUniversityPoint = Array.isArray(ativo?.cursos);
@@ -186,6 +209,13 @@ export const SingleAssetMarkerItem = React.memo(function SingleAssetMarkerItem({
         } else {
           setPinnedAssetId(ativo.id);
           onAssetClick?.(ativo);
+          if (elem?.lat != null && elem?.lng != null) {
+            const markerPt = map.latLngToContainerPoint([elem.lat, elem.lng]);
+            const hasPhoto = Boolean(ativo?.imagemUrl || ativo?.imagem_url);
+            const yOffset = hasPhoto ? 95 : 55;
+            const centeredLatLng = map.containerPointToLatLng([markerPt.x, markerPt.y - yOffset]);
+            map.panTo(centeredLatLng, { animate: true, duration: 0.35 });
+          }
         }
       }
     };
@@ -194,7 +224,7 @@ export const SingleAssetMarkerItem = React.memo(function SingleAssetMarkerItem({
       handlers.mouseout = () => onAssetHover(null);
     }
     return handlers;
-  }, [isSelected, isUniversityPoint, ativo, setPinnedAssetId, onAssetClick, onAssetHover, onSelectIES]);
+  }, [map, elem, isSelected, isUniversityPoint, ativo, setPinnedAssetId, onAssetClick, onAssetHover, onSelectIES]);
 
   return (
     <Marker
@@ -231,7 +261,10 @@ export const SingleAssetMarkerItem = React.memo(function SingleAssetMarkerItem({
           </div>
         </Tooltip>
       ) : (
-        <Popup className="custom-premium-popup" autoPan={mode !== 'cadeias'}>
+        <Popup
+          className="custom-premium-popup"
+          autoPan={false}
+        >
           {(isPopupOpen || isSelected) ? (
             mode !== 'cadeias' ? (
               <SingleAssetPopupContent ativo={ativo} filtroSemiarido={filtroSemiarido} />

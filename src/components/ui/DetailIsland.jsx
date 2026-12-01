@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X, ExternalLink, MapPin, ArrowLeft } from 'lucide-react';
 import { getSemanticColors } from '../graph/chartTheme';
 
@@ -15,6 +15,7 @@ export function DetailIsland({
   badgeText,
   accentColor = getSemanticColors().primaryBase,
   icon: Icon,
+  imageUrl = null,
   statusPills = [],
   metrics = [],
   extraSection = null,
@@ -26,6 +27,11 @@ export function DetailIsland({
   compact = false,
   className = ''
 }) {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [imageUrl]);
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e) => {
@@ -127,31 +133,47 @@ export function DetailIsland({
           </div>
         )}
 
-        {/* GRADE DE METADADOS E INDICADORES */}
-        {metrics.length > 0 && (
-          <div className={`rounded-xl bg-zinc-50/80 dark:bg-zinc-800/40 ${compact ? 'p-3' : 'p-3.5'} shrink-0`}>
-            <div className={`grid ${compact ? 'grid-cols-2 gap-x-4 gap-y-2.5' : 'grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-3'}`}>
-              {metrics.map((m, idx) => (
-                <div
-                  key={idx}
-                  className={`flex flex-col justify-between min-w-0 ${m.fullWidth
-                    ? (compact ? 'col-span-2' : 'col-span-2 sm:col-span-3')
-                    : 'col-span-1'
-                    }`}
-                >
-                  <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400 truncate">
-                    {m.label}
-                  </span>
-                  <span
-                    className={`${compact ? 'text-sm' : 'text-sm sm:text-base'} font-semibold text-zinc-900 dark:text-zinc-100 mt-0.5 break-words leading-snug ${m.tabular ? 'tabular-nums' : ''
-                      }`}
-                    title={String(m.value ?? '-')}
-                  >
-                    {m.value ?? '-'}
-                  </span>
+        {/* FOTO DO LOCAL + GRADE DE METADADOS E INDICADORES */}
+        {(metrics.length > 0 || (imageUrl && !imgFailed)) && (
+          <div className={`grid gap-3.5 shrink-0 ${imageUrl && !imgFailed && !compact ? 'grid-cols-1 md:grid-cols-[260px_1fr] items-stretch' : 'grid-cols-1'}`}>
+            {imageUrl && !imgFailed && (
+              <div className={`w-full ${compact ? 'h-36' : 'h-44 md:h-full md:min-h-[168px]'} rounded-xl overflow-hidden border border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-100 dark:bg-zinc-800`}>
+                <img
+                  src={imageUrl}
+                  alt={title}
+                  loading="lazy"
+                  onError={() => setImgFailed(true)}
+                  className="w-full h-full object-cover block"
+                />
+              </div>
+            )}
+
+            {metrics.length > 0 && (
+              <div className={`rounded-xl bg-zinc-50/80 dark:bg-zinc-800/40 ${compact ? 'p-3' : 'p-3.5'} flex flex-col justify-center`}>
+                <div className={`grid ${compact ? 'grid-cols-2 gap-x-4 gap-y-2.5' : 'grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-3'}`}>
+                  {metrics.map((m, idx) => (
+                    <div
+                      key={idx}
+                      className={`flex flex-col justify-between min-w-0 ${m.fullWidth
+                        ? (compact ? 'col-span-2' : 'col-span-2 sm:col-span-3')
+                        : 'col-span-1'
+                        }`}
+                    >
+                      <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400 truncate">
+                        {m.label}
+                      </span>
+                      <span
+                        className={`${compact ? 'text-sm' : 'text-sm sm:text-base'} font-semibold text-zinc-900 dark:text-zinc-100 mt-0.5 break-words leading-snug ${m.tabular ? 'tabular-nums' : ''
+                          }`}
+                        title={String(m.value ?? '-')}
+                      >
+                        {m.value ?? '-'}
+                      </span>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
+              </div>
+            )}
           </div>
         )}
 

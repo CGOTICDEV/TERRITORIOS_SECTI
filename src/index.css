@@ -5,83 +5,118 @@
 @layer base {
   :root {
     /* BRAND INSTITUCIONAL (Azul Bahia - Identidade Territorial CT&I) */
-    --color-brand: 4 75 141;           /* #044B8D */
+    --color-brand: 4 75 141;
+    /* #044B8D */
 
     /* PRIMARY (Royal Blue SaaS Accent - 10%) */
-    --color-primary-950: 23 37 84;     /* #172554 */
-    --color-primary-900: 30 58 138;    /* #1E3A8A */
-    --color-primary-800: 30 64 175;    /* #1E40AF */
-    --color-primary-700: 29 78 216;    /* #1D4ED8 */
-    --color-primary-600: 37 99 235;    /* #2563EB - Royal Blue */
-    --color-primary-500: 59 130 246;   /* #3B82F6 */
-    --color-primary-400: 96 165 250;   /* #60A5FA */
-    --color-primary-300: 147 197 253;  /* #93C5FD */
-    --color-primary-200: 191 219 254;  /* #BFDBFE */
-    --color-primary-100: 219 234 254;  /* #DBEAFE - Soft Blue */
-    --color-primary-50: 239 246 255;   /* #EFF6FF */
+    --color-primary-950: 23 37 84;
+    /* #172554 */
+    --color-primary-900: 30 58 138;
+    /* #1E3A8A */
+    --color-primary-800: 30 64 175;
+    /* #1E40AF */
+    --color-primary-700: 29 78 216;
+    /* #1D4ED8 */
+    --color-primary-600: 37 99 235;
+    /* #2563EB - Royal Blue */
+    --color-primary-500: 59 130 246;
+    /* #3B82F6 */
+    --color-primary-400: 96 165 250;
+    /* #60A5FA */
+    --color-primary-300: 147 197 253;
+    /* #93C5FD */
+    --color-primary-200: 191 219 254;
+    /* #BFDBFE */
+    --color-primary-100: 219 234 254;
+    /* #DBEAFE - Soft Blue */
+    --color-primary-50: 239 246 255;
+    /* #EFF6FF */
 
     /* CARBON BLACK (Contraste Forte) */
-    --color-carbon: 17 24 39;          /* #111827 - Carbon Black */
-    --color-carbon-hover: 30 41 59;    /* #1E293B */
+    --color-carbon: 17 24 39;
+    /* #111827 - Carbon Black */
+    --color-carbon-hover: 30 41 59;
+    /* #1E293B */
 
     /* NEUTRALS (Escala de Cinzas Quentes/Neutros) */
-    --color-neutral-950: 9 13 22;      /* #090D16 - Texto Principal */
-    --color-neutral-900: 17 24 39;     /* #111827 */
-    --color-neutral-800: 30 41 59;     /* #1E293B */
-    --color-neutral-700: 51 65 85;     /* #334155 */
-    --color-neutral-600: 100 116 139;  /* #64748B - Texto Secundário */
-    --color-neutral-500: 148 163 184;  /* #94A3B8 - Texto Muted */
-    --color-neutral-400: 203 213 225;  /* #CBD5E1 */
-    --color-neutral-300: 226 232 240;  /* #E2E8F0 - Bordas / Divisores */
-    --color-neutral-200: 241 245 249;  /* #F1F5F9 - Borda sutil interna */
-    --color-neutral-100: 248 250 252;  /* #F8FAFC - Superfície secundária */
-    --color-neutral-50: 244 245 247;   /* #F4F5F7 - Canvas geral (60%) */
+    --color-neutral-950: 9 13 22;
+    /* #090D16 - Texto Principal */
+    --color-neutral-900: 17 24 39;
+    /* #111827 */
+    --color-neutral-800: 30 41 59;
+    /* #1E293B */
+    --color-neutral-700: 51 65 85;
+    /* #334155 */
+    --color-neutral-600: 100 116 139;
+    /* #64748B - Texto Secundário */
+    --color-neutral-500: 148 163 184;
+    /* #94A3B8 - Texto Muted */
+    --color-neutral-400: 203 213 225;
+    /* #CBD5E1 */
+    --color-neutral-300: 226 232 240;
+    /* #E2E8F0 - Bordas / Divisores */
+    --color-neutral-200: 241 245 249;
+    /* #F1F5F9 - Borda sutil interna */
+    --color-neutral-100: 248 250 252;
+    /* #F8FAFC - Superfície secundária */
+    --color-neutral-50: 244 245 247;
+    /* #F4F5F7 - Canvas geral (60%) */
     --color-white: 255 255 255;
 
     /* SURFACES (Proporção 60-30-10) */
-    --color-background: 244 245 247;   /* #F4F5F7 - Canvas Global (60%) */
-    --color-surface: 255 255 255;      /* #FFFFFF - Cards Principais (30%) */
+    --color-background: 244 245 247;
+    /* #F4F5F7 - Canvas Global (60%) */
+    --color-surface: 255 255 255;
+    /* #FFFFFF - Cards Principais (30%) */
     --color-surface-raised: 255 255 255;
-    --color-surface-soft: 248 250 252; /* #F8FAFC - Sub-cards internos */
+    --color-surface-soft: 248 250 252;
+    /* #F8FAFC - Sub-cards internos */
     --color-surface-sunken: 248 250 252;
 
     /* SEMANTIC: SUCCESS */
     --color-success-950: 6 46 30;
     --color-success-900: 14 68 45;
     --color-success-800: 20 90 60;
-    --color-success-700: 21 128 61;    /* #15803D */
+    --color-success-700: 21 128 61;
+    /* #15803D */
     --color-success-600: 22 163 74;
     --color-success-500: 34 197 94;
     --color-success-400: 74 222 128;
     --color-success-300: 134 239 172;
-    --color-success-200: 187 247 208;  /* #BBF7D0 */
-    --color-success-100: 220 252 231;  /* #DCFCE7 */
+    --color-success-200: 187 247 208;
+    /* #BBF7D0 */
+    --color-success-100: 220 252 231;
+    /* #DCFCE7 */
     --color-success-50: 240 253 244;
 
     /* SEMANTIC: WARNING */
     --color-warning-950: 54 26 6;
     --color-warning-900: 82 40 10;
     --color-warning-800: 120 58 14;
-    --color-warning-700: 180 83 9;     /* #B45309 */
+    --color-warning-700: 180 83 9;
+    /* #B45309 */
     --color-warning-600: 217 119 6;
     --color-warning-500: 245 158 11;
     --color-warning-400: 251 191 36;
     --color-warning-300: 252 211 77;
     --color-warning-200: 253 230 138;
-    --color-warning-100: 254 243 199;  /* #FEF3C7 */
+    --color-warning-100: 254 243 199;
+    /* #FEF3C7 */
     --color-warning-50: 255 251 235;
 
     /* SEMANTIC: DANGER */
     --color-danger-950: 58 14 14;
     --color-danger-900: 88 22 22;
     --color-danger-800: 127 29 29;
-    --color-danger-700: 185 28 28;     /* #B91C1C */
+    --color-danger-700: 185 28 28;
+    /* #B91C1C */
     --color-danger-600: 220 38 38;
     --color-danger-500: 239 68 68;
     --color-danger-400: 248 113 113;
     --color-danger-300: 252 165 165;
     --color-danger-200: 254 202 202;
-    --color-danger-100: 254 226 226;  /* #FEE2E2 */
+    --color-danger-100: 254 226 226;
+    /* #FEE2E2 */
     --color-danger-50: 254 242 242;
 
     /* ACCENT (Amarelo Bahia · Identidade Institucional - Semiárido / Destaques) */
@@ -90,7 +125,8 @@
     --color-accent-800: 127 91 2;
     --color-accent-700: 168 122 5;
     --color-accent-600: 212 155 10;
-    --color-accent-500: 247 184 24;   /* #F7B818 - Amarelo Bahia */
+    --color-accent-500: 247 184 24;
+    /* #F7B818 - Amarelo Bahia */
     --color-accent-400: 250 198 61;
     --color-accent-300: 252 214 110;
     --color-accent-200: 253 230 164;
@@ -98,21 +134,30 @@
     --color-accent-50: 254 248 231;
 
     /* ESTADOS SEMÂNTICOS WCAG AA (Guia Identidade Visual v0.4) */
-    --status-ok: 21 127 59;            /* #157F3B */
-    --status-warn: 154 91 0;           /* #9A5B00 */
-    --status-crit: 196 12 23;          /* #C40C17 */
+    --status-ok: 21 127 59;
+    /* #157F3B */
+    --status-warn: 154 91 0;
+    /* #9A5B00 */
+    --status-crit: 196 12 23;
+    /* #C40C17 */
 
     /* PALETAS DE DADOS CANÔNICAS (Categórica 6 cores & Sequencial 5 azuis) */
     --chart-cat: #2A6BB5, #E8780A, #1FA3A6, #E0A100, #D3127A, #6FA41C;
     --chart-seq: #DCE9F7, #A9C8EA, #6FA2D8, #2F73B8, #044B8D;
 
     /* TEXT, BORDERS & RING */
-    --color-text-primary: 9 13 22;     /* #090D16 */
-    --color-text-secondary: 100 116 139; /* #64748B */
-    --color-text-muted: 148 163 184;   /* #94A3B8 */
-    --color-border: 226 232 240;       /* #E2E8F0 */
-    --color-border-strong: 203 213 225;/* #CBD5E1 */
-    --color-ring: 37 99 235;           /* #2563EB */
+    --color-text-primary: 9 13 22;
+    /* #090D16 */
+    --color-text-secondary: 100 116 139;
+    /* #64748B */
+    --color-text-muted: 148 163 184;
+    /* #94A3B8 */
+    --color-border: 226 232 240;
+    /* #E2E8F0 */
+    --color-border-strong: 203 213 225;
+    /* #CBD5E1 */
+    --color-ring: 37 99 235;
+    /* #2563EB */
 
     /* BRAND GRADIENT (Card de Destaque KPI Azul) */
     --gradient-brand: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
@@ -125,38 +170,66 @@
     --shadow-float: 0 12px 30px -4px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.03);
 
     /* DATA VISUALIZATION (Paleta Categórica Canônica 6 Cores · Guia Identidade v0.4) */
-    --color-chart-1: 42 107 181;       /* #2A6BB5 - Azul */
-    --color-chart-2: 232 120 10;       /* #E8780A - Laranja */
-    --color-chart-3: 31 163 166;       /* #1FA3A6 - Ciano */
-    --color-chart-4: 224 161 0;        /* #E0A100 - Amarelo */
-    --color-chart-5: 211 18 122;       /* #D3127A - Magenta */
-    --color-chart-6: 111 164 28;       /* #6FA41C - Verde */
-    --color-chart-7: 4 75 141;         /* #044B8D - Azul Bahia */
-    --color-chart-8: 100 116 139;      /* #64748B - Neutro Slate */
+    --color-chart-1: 42 107 181;
+    /* #2A6BB5 - Azul */
+    --color-chart-2: 232 120 10;
+    /* #E8780A - Laranja */
+    --color-chart-3: 31 163 166;
+    /* #1FA3A6 - Ciano */
+    --color-chart-4: 224 161 0;
+    /* #E0A100 - Amarelo */
+    --color-chart-5: 211 18 122;
+    /* #D3127A - Magenta */
+    --color-chart-6: 111 164 28;
+    /* #6FA41C - Verde */
+    --color-chart-7: 4 75 141;
+    /* #044B8D - Azul Bahia */
+    --color-chart-8: 100 116 139;
+    /* #64748B - Neutro Slate */
 
     /* MAPS COROPLÉTICO (Escala Sequencial Azul Bahia · 5 classes) */
-    --color-map-1: 4 75 141;          /* #044B8D - Nível 1: Azul Bahia (máximo) */
-    --color-map-2: 47 115 184;        /* #2F73B8 - Nível 2 */
-    --color-map-3: 111 162 216;       /* #6FA2D8 - Nível 3 */
-    --color-map-4: 169 200 234;       /* #A9C8EA - Nível 4 */
-    --color-map-5: 220 233 247;       /* #DCE9F7 - Nível 5: Claro (mínimo) */
-    --color-map-neutral: 241 245 249; /* #F1F5F9 - Sem dados / neutro */
+    --color-map-1: 4 75 141;
+    /* #044B8D - Nível 1: Azul Bahia (máximo) */
+    --color-map-2: 47 115 184;
+    /* #2F73B8 - Nível 2 */
+    --color-map-3: 111 162 216;
+    /* #6FA2D8 - Nível 3 */
+    --color-map-4: 169 200 234;
+    /* #A9C8EA - Nível 4 */
+    --color-map-5: 220 233 247;
+    /* #DCE9F7 - Nível 5: Claro (mínimo) */
+    --color-map-neutral: 241 245 249;
+    /* #F1F5F9 - Sem dados / neutro */
 
     /* ASSET TYPES (13 Tipologias CT&I) */
-    --color-asset-privada: 96 165 250;      /* #60A5FA */
-    --color-asset-estadual: 37 99 235;      /* #2563EB - Royal Blue */
-    --color-asset-federal: 30 58 138;       /* #1E3A8A - Navy */
-    --color-asset-if: 2 132 199;            /* #0284C7 */
-    --color-asset-aceleradora: 16 185 129;  /* #10B981 */
-    --color-asset-dinamizador: 6 182 212;   /* #06B6D4 */
-    --color-asset-incubadora: 99 102 241;   /* #6366F1 */
-    --color-asset-parque: 17 24 39;         /* #111827 - Carbon Black */
-    --color-asset-ict: 13 148 136;          /* #0D9488 */
-    --color-asset-hub: 139 92 246;          /* #8B5CF6 */
-    --color-asset-centro-pd: 245 158 11;    /* #F59E0B */
-    --color-asset-investimento: 236 72 153; /* #EC4899 */
-    --color-asset-pesquisa: 100 116 139;    /* #64748B */
-    --color-asset-outro: 148 163 184;       /* #94A3B8 */
+    --color-asset-privada: 96 165 250;
+    /* #60A5FA */
+    --color-asset-estadual: 37 99 235;
+    /* #2563EB - Royal Blue */
+    --color-asset-federal: 30 58 138;
+    /* #1E3A8A - Navy */
+    --color-asset-if: 2 132 199;
+    /* #0284C7 */
+    --color-asset-aceleradora: 16 185 129;
+    /* #10B981 */
+    --color-asset-dinamizador: 6 182 212;
+    /* #06B6D4 */
+    --color-asset-incubadora: 99 102 241;
+    /* #6366F1 */
+    --color-asset-parque: 17 24 39;
+    /* #111827 - Carbon Black */
+    --color-asset-ict: 13 148 136;
+    /* #0D9488 */
+    --color-asset-hub: 139 92 246;
+    /* #8B5CF6 */
+    --color-asset-centro-pd: 245 158 11;
+    /* #F59E0B */
+    --color-asset-investimento: 236 72 153;
+    /* #EC4899 */
+    --color-asset-pesquisa: 100 116 139;
+    /* #64748B */
+    --color-asset-outro: 148 163 184;
+    /* #94A3B8 */
   }
 
   .dark {
@@ -168,38 +241,63 @@
     --color-primary-900: 23 37 84;
     --color-primary-800: 30 58 138;
     --color-primary-700: 30 64 175;
-    --color-primary-600: 37 99 235;    /* #2563EB */
-    --color-primary-500: 59 130 246;   /* #3B82F6 */
-    --color-primary-400: 96 165 250;   /* #60A5FA */
-    --color-primary-300: 147 197 253;  /* #93C5FD */
-    --color-primary-200: 191 219 254;  /* #BFDBFE */
-    --color-primary-100: 219 234 254;  /* #DBEAFE */
-    --color-primary-50: 239 246 255;   /* #EFF6FF */
+    --color-primary-600: 37 99 235;
+    /* #2563EB */
+    --color-primary-500: 59 130 246;
+    /* #3B82F6 */
+    --color-primary-400: 96 165 250;
+    /* #60A5FA */
+    --color-primary-300: 147 197 253;
+    /* #93C5FD */
+    --color-primary-200: 191 219 254;
+    /* #BFDBFE */
+    --color-primary-100: 219 234 254;
+    /* #DBEAFE */
+    --color-primary-50: 239 246 255;
+    /* #EFF6FF */
 
     /* CARBON BLACK (Superfície Primária Escura) */
-    --color-carbon: 17 24 39;          /* #111827 */
-    --color-carbon-hover: 30 41 59;    /* #1E293B */
+    --color-carbon: 17 24 39;
+    /* #111827 */
+    --color-carbon-hover: 30 41 59;
+    /* #1E293B */
 
     /* NEUTRALS */
-    --color-neutral-950: 9 13 22;      /* #090D16 - Deepest Black */
-    --color-neutral-900: 17 24 39;     /* #111827 - Surface Dark */
-    --color-neutral-800: 30 41 59;     /* #1E293B - Raised Surface */
-    --color-neutral-700: 51 65 85;     /* #334155 - Subtle Border */
-    --color-neutral-600: 71 85 105;    /* #475569 */
-    --color-neutral-500: 100 116 139;  /* #64748B */
-    --color-neutral-400: 148 163 184;  /* #94A3B8 */
-    --color-neutral-300: 203 213 225;  /* #CBD5E1 */
-    --color-neutral-200: 226 232 240;  /* #E2E8F0 */
-    --color-neutral-100: 241 245 249;  /* #F1F5F9 */
-    --color-neutral-50: 248 250 252;   /* #F8FAFC */
+    --color-neutral-950: 9 13 22;
+    /* #090D16 - Deepest Black */
+    --color-neutral-900: 17 24 39;
+    /* #111827 - Surface Dark */
+    --color-neutral-800: 30 41 59;
+    /* #1E293B - Raised Surface */
+    --color-neutral-700: 51 65 85;
+    /* #334155 - Subtle Border */
+    --color-neutral-600: 71 85 105;
+    /* #475569 */
+    --color-neutral-500: 100 116 139;
+    /* #64748B */
+    --color-neutral-400: 148 163 184;
+    /* #94A3B8 */
+    --color-neutral-300: 203 213 225;
+    /* #CBD5E1 */
+    --color-neutral-200: 226 232 240;
+    /* #E2E8F0 */
+    --color-neutral-100: 241 245 249;
+    /* #F1F5F9 */
+    --color-neutral-50: 248 250 252;
+    /* #F8FAFC */
     --color-white: 255 255 255;
 
     /* SURFACES DARK (Proporcional: #090D16 no canvas, #111827 nos cards, #1E293B nos sub-cards) */
-    --color-background: 9 13 22;       /* #090D16 - Canvas */
-    --color-surface: 17 24 39;         /* #111827 - Cards */
-    --color-surface-raised: 30 41 59;  /* #1E293B */
-    --color-surface-soft: 30 41 59;    /* #1E293B - Sub-cards */
-    --color-surface-sunken: 15 23 42;  /* #0F172A */
+    --color-background: 9 13 22;
+    /* #090D16 - Canvas */
+    --color-surface: 17 24 39;
+    /* #111827 - Cards */
+    --color-surface-raised: 30 41 59;
+    /* #1E293B */
+    --color-surface-soft: 30 41 59;
+    /* #1E293B - Sub-cards */
+    --color-surface-sunken: 15 23 42;
+    /* #0F172A */
 
     /* SEMANTIC: SUCCESS */
     --color-success-950: 16 42 30;
@@ -254,21 +352,30 @@
     --color-accent-50: 45 20 7;
 
     /* ESTADOS SEMÂNTICOS WCAG AA (Tema Escuro) */
-    --status-ok: 76 194 122;           /* #4CC27A */
-    --status-warn: 245 183 64;         /* #F5B740 */
-    --status-crit: 255 107 107;        /* #FF6B6B */
+    --status-ok: 76 194 122;
+    /* #4CC27A */
+    --status-warn: 245 183 64;
+    /* #F5B740 */
+    --status-crit: 255 107 107;
+    /* #FF6B6B */
 
     /* PALETAS DE DADOS CANÔNICAS (Tema Escuro) */
     --chart-cat: #4A8AD4, #D46F12, #1FA0A3, #BE8A00, #E0408E, #66991F;
     --chart-seq: #1A2C45, #1F4C80, #2F6DB5, #5B97DA, #A9CBF0;
 
     /* TEXT, BORDERS & RING */
-    --color-text-primary: 248 250 252;   /* #F8FAFC */
-    --color-text-secondary: 148 163 184; /* #94A3B8 */
-    --color-text-muted: 100 116 139;     /* #64748B */
-    --color-border: 30 41 59;           /* #1E293B */
-    --color-border-strong: 51 65 85;    /* #334155 */
-    --color-ring: 59 130 246;           /* #3B82F6 */
+    --color-text-primary: 248 250 252;
+    /* #F8FAFC */
+    --color-text-secondary: 148 163 184;
+    /* #94A3B8 */
+    --color-text-muted: 100 116 139;
+    /* #64748B */
+    --color-border: 30 41 59;
+    /* #1E293B */
+    --color-border-strong: 51 65 85;
+    /* #334155 */
+    --color-ring: 59 130 246;
+    /* #3B82F6 */
 
     /* BRAND GRADIENT */
     --gradient-brand: linear-gradient(135deg, #1D4ED8 0%, #1E40AF 100%);
@@ -281,22 +388,36 @@
     --shadow-float: 0 12px 30px -4px rgba(0, 0, 0, 0.5);
 
     /* DATA VISUALIZATION (Paleta Categórica Canônica 6 Cores · Tema Escuro) */
-    --color-chart-1: 74 138 212;       /* #4A8AD4 - Azul */
-    --color-chart-2: 212 111 18;       /* #D46F12 - Laranja */
-    --color-chart-3: 31 160 163;       /* #1FA0A3 - Ciano */
-    --color-chart-4: 190 138 0;        /* #BE8A00 - Amarelo */
-    --color-chart-5: 224 64 142;       /* #E0408E - Magenta */
-    --color-chart-6: 102 153 31;       /* #66991F - Verde */
-    --color-chart-7: 91 151 218;       /* #5B97DA - Azul Médio Dark */
-    --color-chart-8: 148 163 184;      /* #94A3B8 - Neutro Slate */
+    --color-chart-1: 74 138 212;
+    /* #4A8AD4 - Azul */
+    --color-chart-2: 212 111 18;
+    /* #D46F12 - Laranja */
+    --color-chart-3: 31 160 163;
+    /* #1FA0A3 - Ciano */
+    --color-chart-4: 190 138 0;
+    /* #BE8A00 - Amarelo */
+    --color-chart-5: 224 64 142;
+    /* #E0408E - Magenta */
+    --color-chart-6: 102 153 31;
+    /* #66991F - Verde */
+    --color-chart-7: 91 151 218;
+    /* #5B97DA - Azul Médio Dark */
+    --color-chart-8: 148 163 184;
+    /* #94A3B8 - Neutro Slate */
 
     /* MAPS COROPLÉTICO NO ESCURO (Escala Invertida: valor alto mais claro) */
-    --color-map-1: 169 203 240;       /* #A9CBF0 - Nível 1: Máximo luminoso no dark */
-    --color-map-2: 91 151 218;        /* #5B97DA - Nível 2 */
-    --color-map-3: 47 109 181;        /* #2F6DB5 - Nível 3 */
-    --color-map-4: 31 76 128;         /* #1F4C80 - Nível 4 */
-    --color-map-5: 26 44 69;          /* #1A2C45 - Nível 5: Mínimo */
-    --color-map-neutral: 30 41 59;    /* #1E293B - Sem dados / neutro */
+    --color-map-1: 169 203 240;
+    /* #A9CBF0 - Nível 1: Máximo luminoso no dark */
+    --color-map-2: 91 151 218;
+    /* #5B97DA - Nível 2 */
+    --color-map-3: 47 109 181;
+    /* #2F6DB5 - Nível 3 */
+    --color-map-4: 31 76 128;
+    /* #1F4C80 - Nível 4 */
+    --color-map-5: 26 44 69;
+    /* #1A2C45 - Nível 5: Mínimo */
+    --color-map-neutral: 30 41 59;
+    /* #1E293B - Sem dados / neutro */
 
     /* ASSET TYPES (13 Tipologias CT&I no Escuro) */
     --color-asset-privada: 56 189 248;
@@ -459,22 +580,45 @@
 
 /* ANIMAÇÕES DE ENTRADA (equivalentes ao tailwindcss-animate, que não está instalado) */
 @keyframes enterFade {
-  from { opacity: 0; }
+  from {
+    opacity: 0;
+  }
 }
 
 @keyframes enterFadeZoom {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes enterFadeSlideRight {
-  from { opacity: 0; transform: translate3d(16px, 0, 0); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translate3d(16px, 0, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes enterFadeSlideTop {
-  from { opacity: 0; transform: translate3d(0, -8px, 0); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .animate-in {
@@ -499,6 +643,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   ::before,
   ::after {
@@ -507,6 +652,7 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+
   .animate-in,
   .animate-soft-fade,
   .animate-sun-breath,
@@ -554,10 +700,12 @@
     transform: translate3d(0, 0, 0) scale(1);
     opacity: 0.85;
   }
+
   50% {
     transform: translate3d(-4px, 3px, 0) scale(1.025);
     opacity: 1;
   }
+
   100% {
     transform: translate3d(0, 0, 0) scale(1);
     opacity: 0.85;
@@ -569,10 +717,12 @@
     opacity: 0.72;
     transform: translate3d(0, 0, 0) scale(1);
   }
+
   50% {
     opacity: 0.96;
     transform: translate3d(-3px, 2px, 0) scale(1.018);
   }
+
   100% {
     opacity: 0.72;
     transform: translate3d(0, 0, 0) scale(1);
@@ -592,15 +742,19 @@
   0% {
     transform: translate3d(0%, 0%, 0) scale(1);
   }
+
   20% {
     transform: translate3d(38%, 22%, 0) scale(1.22);
   }
+
   45% {
     transform: translate3d(20%, 52%, 0) scale(0.88);
   }
+
   75% {
     transform: translate3d(-24%, 28%, 0) scale(1.16);
   }
+
   100% {
     transform: translate3d(0%, 0%, 0) scale(1);
   }
@@ -610,15 +764,19 @@
   0% {
     transform: translate3d(0%, 0%, 0) scale(1);
   }
+
   25% {
     transform: translate3d(-42%, 28%, 0) scale(1.24);
   }
+
   55% {
     transform: translate3d(-22%, -38%, 0) scale(0.86);
   }
+
   80% {
     transform: translate3d(26%, -18%, 0) scale(1.15);
   }
+
   100% {
     transform: translate3d(0%, 0%, 0) scale(1);
   }
@@ -628,12 +786,15 @@
   0% {
     transform: translate3d(0%, 0%, 0) scale(1);
   }
+
   30% {
     transform: translate3d(36%, -40%, 0) scale(1.2);
   }
+
   65% {
     transform: translate3d(-32%, -18%, 0) scale(0.88);
   }
+
   100% {
     transform: translate3d(0%, 0%, 0) scale(1);
   }
@@ -643,15 +804,19 @@
   0% {
     transform: translate3d(0%, 0%, 0) scale(1);
   }
+
   25% {
     transform: translate3d(-36%, -32%, 0) scale(1.18);
   }
+
   55% {
     transform: translate3d(30%, -44%, 0) scale(0.9);
   }
+
   80% {
     transform: translate3d(18%, 26%, 0) scale(1.22);
   }
+
   100% {
     transform: translate3d(0%, 0%, 0) scale(1);
   }
@@ -674,6 +839,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .animate-magma-1,
   .animate-magma-2,
   .animate-magma-3,
@@ -690,6 +856,7 @@
     padding-left: 0px;
     padding-right: 0px;
   }
+
   100% {
     flex-grow: var(--bar-grow);
     min-width: var(--bar-min-w, 44px);
@@ -702,6 +869,7 @@
   0% {
     flex-grow: var(--total-scoped, 100);
   }
+
   100% {
     flex-grow: var(--track-grow);
   }
@@ -712,9 +880,11 @@
     opacity: 0;
     transform: scale(0.9);
   }
+
   60% {
     opacity: 0;
   }
+
   100% {
     opacity: 1;
     transform: none;
@@ -726,6 +896,7 @@
     opacity: 0;
     transform: translateX(4px);
   }
+
   100% {
     opacity: 1;
     transform: none;
@@ -737,7 +908,7 @@
   animation-delay: var(--bar-delay, 0ms);
 }
 
-.animate-pill-bar > span {
+.animate-pill-bar>span {
   animation: pillTextFadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
   animation-delay: var(--bar-delay, 0ms);
 }
@@ -753,8 +924,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .animate-pill-bar,
-  .animate-pill-bar > span,
+  .animate-pill-bar>span,
   .animate-pill-track,
   .animate-pill-badge {
     animation: none !important;
@@ -773,6 +945,7 @@
 
 /* ================= DARK MODE OVERRIDES ================= */
 @supports not selector(::-webkit-scrollbar) {
+
   .dark,
   .dark * {
     scrollbar-color: rgb(var(--color-neutral-500) / 0.45) transparent;
@@ -840,19 +1013,23 @@
   align-items: center !important;
   justify-content: center !important;
   border-radius: 9999px !important;
-  color: #64748B !important;
+  background-color: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(4px);
+  color: #475569 !important;
   font-size: 16px !important;
   line-height: 1 !important;
+  z-index: 10 !important;
   transition: background-color 150ms ease, color 150ms ease !important;
 }
 
 .leaflet-container a.leaflet-popup-close-button:hover {
-  background-color: #F1F5F9 !important;
+  background-color: #FFFFFF !important;
   color: #090D16 !important;
 }
 
 .dark .leaflet-container a.leaflet-popup-close-button {
-  color: #94A3B8 !important;
+  background-color: rgba(17, 24, 39, 0.82) !important;
+  color: #CBD5E1 !important;
 }
 
 .dark .leaflet-container a.leaflet-popup-close-button:hover {
@@ -935,6 +1112,7 @@ input[type="checkbox"] {
   width: 0;
   height: 0;
 }
+
 .scrollbar-none {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -961,8 +1139,9 @@ input[type="checkbox"] {
     size: 1920px 1080px;
     margin: 0;
   }
-  
-  html, body {
+
+  html,
+  body {
     background: #f8fafc !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
@@ -1032,4 +1211,4 @@ body.route-print .vw-plugin-wrapper,
 body.route-print #vlibras-access-wrapper,
 body.route-print #vlibras-app-root {
   display: none !important;
-}
+}

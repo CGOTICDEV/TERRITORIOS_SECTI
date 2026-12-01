@@ -300,7 +300,8 @@ export default function AtivosPage() {
                 rnp: hasRnp,
                 id_instituicao: a.id_instituicao ?? null,
                 nome_instituicao: a.nome_instituicao || null,
-                sigla_instituicao: a.sigla_instituicao || null
+                sigla_instituicao: a.sigla_instituicao || null,
+                imagemUrl: a.imagem_url || null
             };
         });
     }, [ativosData]);
@@ -721,6 +722,7 @@ export default function AtivosPage() {
             extraSection={selectedAssetDetails.extraSection}
             externalUrl={selectedAssetDetails.externalUrl}
             externalLabel="Acessar Site Oficial"
+            imageUrl={selectedAsset.imagemUrl}
             secondaryAction={
                 selectedAsset.lat && selectedAsset.lng
                     ? {
