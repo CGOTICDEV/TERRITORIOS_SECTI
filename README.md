@@ -6,8 +6,9 @@ Produção: https://observatoriocti.secti.ba.gov.br/territorios/
 
 ## Documentação
 
-- [docs/SISTEMA.md](docs/SISTEMA.md): arquitetura, módulos, temas, relatórios, deploy e pontos de atenção.
-- [docs/INGESTAO-DE-DADOS.md](docs/INGESTAO-DE-DADOS.md): origem dos dados, carga do Supabase, cache, scripts e procedimentos de atualização.
+- [.github/workflows/ci.yml](.github/workflows/ci.yml): workflow de CI frontend (testes unitários e build Vite).
+- [audit-r14.13/REVERSION_PLAN.md](audit-r14.13/REVERSION_PLAN.md): procedimento administrativo de reversão na VPS via `restore.sh`.
+- [audit-r14.15/PLANO_INSTALACAO_CONTROLADA.md](audit-r14.15/PLANO_INSTALACAO_CONTROLADA.md): plano operacional de instalação controlada do executor R14.13 na VPS.
 
 ## Começando
 
@@ -46,5 +47,3 @@ Atualização manual: `graphify update .` (só AST, sem custo de API). Para recr
 |---|---|
 | `npm run dev` / `build` / `preview` | Desenvolvimento, build e pré-visualização |
 | `npm test` / `test:watch` | Testes unitários (Vitest) |
-| `npm run simplify-map` | Simplifica o TopoJSON do mapa (sobrescreve o arquivo) |
-| `npm run optimize-images` | Gera WebP/AVIF das imagens de `public/img` |

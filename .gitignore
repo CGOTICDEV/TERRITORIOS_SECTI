@@ -37,3 +37,5 @@ public/img/*.exe
 /scratch/
 # graphify: arquivos gerados localmente
 graphify-out/
+ativos_enrichment_report.json
+.local-archive-r14/
