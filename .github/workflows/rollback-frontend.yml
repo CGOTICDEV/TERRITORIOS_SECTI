@@ -1,0 +1,226 @@
+name: Rollback Frontend (Production)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Digite exatamente ROLLBACK para confirmar a reversão do frontend'
+        required: true
+        type: string
+      reason:
+        description: 'Motivo obrigatório para auditoria do rollback'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-frontend-deploy
+  cancel-in-progress: false
+
+jobs:
+  validate-request:
+    name: Validate Rollback Request
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Enforce main branch and explicit confirmation
+        env:
+          CURRENT_REF: ${{ github.ref }}
+          INPUT_CONFIRM: ${{ github.event.inputs.confirm }}
+          INPUT_REASON: ${{ github.event.inputs.reason }}
+        run: |
+          set -euo pipefail
+          if [ "$CURRENT_REF" != "refs/heads/main" ]; then
+            echo "::error::Rollback permitido somente a partir da branch 'main' (ref atual: '$CURRENT_REF')."
+            exit 1
+          fi
+          if [ "$INPUT_CONFIRM" != "ROLLBACK" ]; then
+            echo "::error::Confirmação inválida. Informe exatamente 'ROLLBACK' no campo confirm."
+            exit 1
+          fi
+          TRIMMED_REASON="$(printf '%s' "$INPUT_REASON" | tr -d '[:space:]')"
+          if [ -z "$TRIMMED_REASON" ]; then
+            echo "::error::O campo 'reason' (motivo para auditoria) é obrigatório e não pode estar vazio."
+            exit 1
+          fi
+          echo "Rollback request validated."
+
+  rollback-production:
+    name: Execute Frontend Rollback on VPS (R14.15)
+    needs: validate-request
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 25
+
+    steps:
+      - name: Re-verify branch and explicit confirmation
+        env:
+          CURRENT_REF: ${{ github.ref }}
+          INPUT_CONFIRM: ${{ github.event.inputs.confirm }}
+          INPUT_REASON: ${{ github.event.inputs.reason }}
+        run: |
+          set -euo pipefail
+          if [ "$CURRENT_REF" != "refs/heads/main" ]; then
+            echo "::error::Rollback permitido somente na branch 'main' (ref atual: '$CURRENT_REF')."
+            exit 1
+          fi
+          if [ "$INPUT_CONFIRM" != "ROLLBACK" ]; then
+            echo "::error::Confirmação inválida."
+            exit 1
+          fi
+          TRIMMED_REASON="$(printf '%s' "$INPUT_REASON" | tr -d '[:space:]')"
+          if [ -z "$TRIMMED_REASON" ]; then
+            echo "::error::Motivo obrigatório ausente."
+            exit 1
+          fi
+
+      - name: Execute R14.15 rollback over strict SSH
+        env:
+          VPS_SSH_HOST: ${{ secrets.VPS_SSH_HOST }}
+          VPS_SSH_USER: ${{ secrets.VPS_SSH_USER }}
+          VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          VPS_SSH_KNOWN_HOSTS: ${{ secrets.VPS_SSH_KNOWN_HOSTS }}
+          VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
+        run: |
+          set -Eeuo pipefail
+
+          SSH_DIR="${RUNNER_TEMP}/ssh"
+          cleanup_ssh_dir() {
+            if [ -d "${SSH_DIR:-}" ]; then
+              find "$SSH_DIR" -type f -exec shred -u {} \; 2>/dev/null || true
+              rm -rf "$SSH_DIR"
+            fi
+          }
+          trap 'rc=$?; trap - EXIT INT TERM HUP; cleanup_ssh_dir; exit "$rc"' EXIT
+          trap 'trap - EXIT INT TERM HUP; cleanup_ssh_dir; exit 130' INT
+          trap 'trap - EXIT INT TERM HUP; cleanup_ssh_dir; exit 143' TERM
+          trap 'trap - EXIT INT TERM HUP; cleanup_ssh_dir; exit 129' HUP
+
+          for var_name in VPS_SSH_HOST VPS_SSH_USER VPS_SSH_PRIVATE_KEY VPS_SSH_KNOWN_HOSTS; do
+            if [ -z "${!var_name:-}" ]; then
+              echo "::error::Secret obrigatório não configurado: ${var_name}"
+              exit 1
+            fi
+          done
+
+          for single_line_var in VPS_SSH_HOST VPS_SSH_USER VPS_SSH_PORT; do
+            val="${!single_line_var:-}"
+            if [[ "$val" == *$'\r'* || "$val" == *$'\n'* ]]; then
+              echo "::error::Variável SSH contém CR/LF não permitido: ${single_line_var}"
+              exit 1
+            fi
+          done
+
+          if [ "$VPS_SSH_USER" = "root" ]; then
+            echo "::error::Uso de SSH como 'root' é proibido. Utilize usuário de deploy não privilegiado autorizado no sudoers."
+            exit 1
+          fi
+          if [[ ! "$VPS_SSH_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]; then
+            echo "::error::Nome de usuário SSH inválido."
+            exit 1
+          fi
+          if [[ ! "$VPS_SSH_HOST" =~ ^[A-Za-z0-9._:-]+$ ]]; then
+            echo "::error::Host SSH contém caracteres inválidos."
+            exit 1
+          fi
+
+          SSH_PORT="${VPS_SSH_PORT:-22}"
+          if [[ ! "$SSH_PORT" =~ ^[0-9]{1,5}$ ]] || (( SSH_PORT < 1 || SSH_PORT > 65535 )); then
+            echo "::error::Porta SSH inválida."
+            exit 1
+          fi
+
+          mkdir -p "$SSH_DIR"
+          chmod 700 "$SSH_DIR"
+
+          KEY_FILE="${SSH_DIR}/deploy_key"
+          KNOWN_HOSTS_FILE="${SSH_DIR}/known_hosts"
+          LOG_FILE="${RUNNER_TEMP}/rollback-remote.log"
+
+          umask 077
+          printf '%s\n' "$VPS_SSH_PRIVATE_KEY" | tr -d '\r' > "$KEY_FILE"
+          printf '%s\n' "$VPS_SSH_KNOWN_HOSTS" | tr -d '\r' > "$KNOWN_HOSTS_FILE"
+          chmod 600 "$KEY_FILE" "$KNOWN_HOSTS_FILE"
+
+          if [ ! -s "$KNOWN_HOSTS_FILE" ]; then
+            echo "::error::VPS_SSH_KNOWN_HOSTS está vazio."
+            exit 1
+          fi
+
+          set +e
+          ssh -T \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$KNOWN_HOSTS_FILE" \
+            -o ConnectTimeout=20 \
+            -o ServerAliveInterval=30 \
+            -o ServerAliveCountMax=20 \
+            -i "$KEY_FILE" \
+            -p "$SSH_PORT" \
+            -- "${VPS_SSH_USER}@${VPS_SSH_HOST}" \
+            "sudo -n /usr/local/libexec/territorios/remote-deploy.sh rollback" \
+            2>&1 | tee "$LOG_FILE"
+          SSH_RC=${PIPESTATUS[0]}
+          set -e
+
+          if [ "$SSH_RC" -ne 0 ]; then
+            echo "::error::Executor de rollback retornou código ${SSH_RC}."
+            exit "$SSH_RC"
+          fi
+
+      - name: Verify public frontend URL after rollback
+        env:
+          PUBLIC_HEALTH_URL: ${{ vars.PUBLIC_HEALTH_URL }}
+        run: |
+          set -euo pipefail
+          URL="${PUBLIC_HEALTH_URL:-https://observatoriocti.secti.ba.gov.br/territorios/}"
+          HTTP_CODE="$(curl -fsS --retry 3 --retry-delay 3 --retry-max-time 60 --retry-connrefused -o /dev/null -w '%{http_code}' --max-time 20 "$URL")"
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "::error::URL pública retornou HTTP ${HTTP_CODE}: ${URL}"
+            exit 1
+          fi
+          echo "Public healthcheck after rollback OK (HTTP ${HTTP_CODE}): ${URL}"
+
+      - name: Cleanup sensitive temporary files
+        if: always()
+        run: |
+          SSH_DIR="${RUNNER_TEMP}/ssh"
+          if [ -d "$SSH_DIR" ]; then
+            find "$SSH_DIR" -type f -exec shred -u {} \; 2>/dev/null || true
+            rm -rf "$SSH_DIR"
+          fi
+          rm -f "${RUNNER_TEMP}/rollback-remote.log" || true
+
+      - name: Write rollback summary
+        if: always()
+        env:
+          ROLLBACK_STATUS: ${{ job.status }}
+          INPUT_REASON: ${{ github.event.inputs.reason }}
+        run: |
+          SAFE_REASON="$(python3 - <<'PY'
+          import os, re, unicodedata
+
+          raw = os.environ.get("INPUT_REASON", "")
+          raw = raw.replace("\r", " ").replace("\n", " ").replace("\t", " ")
+          cleaned = "".join(ch for ch in raw if unicodedata.category(ch)[0] != "C")
+          cleaned = re.sub(r'[|<>\`\\\[\]*_~#]+', ' ', cleaned)
+          cleaned = re.sub(r'\s+', ' ', cleaned).strip()[:200].strip()
+          print(cleaned if cleaned else "_não informado_")
+          PY
+          )"
+          {
+            echo "## Rollback Frontend — Produção (R14.15)"
+            echo ""
+            echo "| Campo | Valor |"
+            echo "|---|---|"
+            echo "| Status | \`${ROLLBACK_STATUS}\` |"
+            echo "| Target | \`web\` (frontend-only) |"
+            echo "| Branch / Ref | \`${GITHUB_REF}\` |"
+            echo "| Commit SHA | \`${GITHUB_SHA}\` |"
+            echo "| Executor GitHub | \`${GITHUB_ACTOR}\` |"
+            echo "| Motivo (Auditoria) | ${SAFE_REASON} |"
+          } >> "$GITHUB_STEP_SUMMARY"

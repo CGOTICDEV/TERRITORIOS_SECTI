@@ -1,0 +1,426 @@
+name: Deploy Frontend (Production)
+
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Motivo do deploy frontend (opcional, para auditoria)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-frontend-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-package:
+    name: Build, Test and Package Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      sha256: ${{ steps.pkg.outputs.sha256 }}
+      size: ${{ steps.pkg.outputs.size }}
+
+    steps:
+      - name: Enforce main branch
+        env:
+          CURRENT_REF: ${{ github.ref }}
+        run: |
+          if [ "$CURRENT_REF" != "refs/heads/main" ]; then
+            echo "::error::Deploy permitido somente a partir da branch 'main' (ref atual: '$CURRENT_REF')."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: 'package-lock.json'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run frontend unit tests
+        run: npm test -- --run
+
+      - name: Build production frontend
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_ENABLE_REMOTE_TELEMETRY_TABLE: ${{ vars.VITE_ENABLE_REMOTE_TELEMETRY_TABLE }}
+        run: npm run build
+
+      - name: Stage and validate R14.15 web bundle
+        id: pkg
+        run: |
+          set -euo pipefail
+
+          for req in dist/index.html deploy/web/Dockerfile deploy/web/nginx.conf; do
+            if [ ! -f "$req" ] || [ -L "$req" ]; then
+              echo "::error::Artefato obrigatório ausente ou simbólico: $req"
+              exit 1
+            fi
+          done
+
+          STAGE_ROOT="${RUNNER_TEMP}/stage"
+          WEB_STAGE="${STAGE_ROOT}/web"
+          BUNDLE_PATH="${RUNNER_TEMP}/web-bundle.tar.gz"
+
+          rm -rf "$STAGE_ROOT" "$BUNDLE_PATH"
+          mkdir -p "${WEB_STAGE}/dist"
+
+          cp -f deploy/web/Dockerfile "${WEB_STAGE}/Dockerfile"
+          cp -f deploy/web/nginx.conf "${WEB_STAGE}/nginx.conf"
+          cp -a dist/. "${WEB_STAGE}/dist/"
+
+          # Remover atributos/arquivos proibidos antes de empacotar (allowlist R14.15)
+          if find "$WEB_STAGE" -mindepth 1 -type l -print -quit | grep -q .; then
+            echo "::error::Link simbólico detectado em web/ (rejeitado pelo executor R14.15)."
+            exit 1
+          fi
+          if find "$WEB_STAGE" -mindepth 1 ! -type d ! -type f -print -quit | grep -q .; then
+            echo "::error::Arquivo especial detectado em web/ (rejeitado pelo executor R14.15)."
+            exit 1
+          fi
+          if find "$WEB_STAGE" -mindepth 1 -name '.*' -print -quit | grep -q .; then
+            echo "::error::Arquivo ou diretório oculto detectado em web/ (rejeitado pelo executor R14.15):"
+            find "$WEB_STAGE" -mindepth 1 -name '.*'
+            exit 1
+          fi
+
+          chmod -R u+rwX,go=rX "$WEB_STAGE"
+
+          tar --format=gnu --no-xattrs --no-acls --no-selinux \
+            --owner=0 --group=0 --numeric-owner \
+            -C "$STAGE_ROOT" -czf "$BUNDLE_PATH" web
+
+          SHA256="$(sha256sum "$BUNDLE_PATH" | awk '{print $1}')"
+          SIZE="$(stat -c '%s' "$BUNDLE_PATH")"
+
+          if [[ ! "$SHA256" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::SHA-256 inválido calculado: $SHA256"
+            exit 1
+          fi
+          if [[ ! "$SIZE" =~ ^[1-9][0-9]{0,9}$ ]]; then
+            echo "::error::Tamanho inválido calculado: $SIZE"
+            exit 1
+          fi
+
+          python3 - "$BUNDLE_PATH" "$SIZE" <<'PY'
+          import os, pathlib, sys, tarfile
+
+          tar_path = sys.argv[1]
+          exp_size = int(sys.argv[2])
+
+          MAX_STREAM_BYTES = 104857600
+          MAX_TAR_ENTRIES = 5000
+          MAX_TAR_DIRS = 1000
+          MAX_TAR_FILES = 4000
+          MAX_TAR_MEMBER_BYTES = 67108864
+          MAX_TAR_TOTAL_BYTES = 268435456
+          MAX_TAR_PATH_LEN = 512
+          MAX_TAR_NAME_LEN = 255
+
+          if exp_size <= 0 or exp_size > MAX_STREAM_BYTES:
+              raise SystemExit(f"Tamanho do TAR fora do limite R14.15: {exp_size}")
+
+          allowed_pax = {
+              "path", "size", "mtime", "atime", "ctime",
+              "uid", "gid", "uname", "gname", "hdrcharset",
+              "LIBARCHIVE.creationtime",
+          }
+          protected_names = {".env", "docker-compose.yml", ".deploy-history", ".deploy.lock"}
+
+          entries = 0
+          dirs = 0
+          files = 0
+          total_bytes = 0
+          seen_top = set()
+
+          with tarfile.open(tar_path, "r:gz") as tf:
+              for m in tf:
+                  entries += 1
+                  if entries > MAX_TAR_ENTRIES:
+                      raise SystemExit("Excedido MAX_TAR_ENTRIES")
+                  raw = m.name
+                  if not raw or "\\" in raw or raw.startswith("/") or os.path.isabs(raw):
+                      raise SystemExit(f"Caminho inválido no TAR: {raw!r}")
+                  if any(ord(c) < 32 or ord(c) == 127 for c in raw):
+                      raise SystemExit(f"Caractere de controle no TAR: {raw!r}")
+                  norm = raw.rstrip("/")
+                  if norm in ("", "."):
+                      raise SystemExit(f"Raiz '.' não esperada no TAR: {raw!r}")
+                  if len(norm) > MAX_TAR_PATH_LEN:
+                      raise SystemExit(f"Caminho excede MAX_TAR_PATH_LEN: {norm!r}")
+                  parts = pathlib.PurePosixPath(norm).parts
+                  if any(p in ("", ".", "..") or p.startswith(".") for p in parts):
+                      raise SystemExit(f"Componente inválido/oculto no TAR: {raw!r}")
+                  if any(len(p.encode("utf-8")) > MAX_TAR_NAME_LEN for p in parts):
+                      raise SystemExit(f"Nome excede MAX_TAR_NAME_LEN: {raw!r}")
+                  if any(p in protected_names for p in parts):
+                      raise SystemExit(f"Nome protegido no TAR: {raw!r}")
+                  if parts[0] != "web":
+                      raise SystemExit(f"Raiz não permitida no TAR: {raw!r}")
+                  if m.issparse() or m.issym() or m.islnk() or m.isfifo() or m.isdev():
+                      raise SystemExit(f"Tipo proibido no TAR: {raw!r}")
+                  if not (m.isreg() or m.isdir()):
+                      raise SystemExit(f"Tipo desconhecido no TAR: {raw!r}")
+                  pax = getattr(m, "pax_headers", None) or {}
+                  for pk in pax:
+                      if pk not in allowed_pax:
+                          raise SystemExit(f"PAX header proibido ({pk!r}) em {raw!r}")
+                  if m.isdir():
+                      if m.size != 0:
+                          raise SystemExit(f"Diretório com tamanho != 0: {raw!r}")
+                      dirs += 1
+                      if dirs > MAX_TAR_DIRS:
+                          raise SystemExit("Excedido MAX_TAR_DIRS")
+                  else:
+                      if m.size < 0 or m.size > MAX_TAR_MEMBER_BYTES:
+                          raise SystemExit(f"Arquivo excede limite: {raw!r}")
+                      total_bytes += m.size
+                      if total_bytes > MAX_TAR_TOTAL_BYTES:
+                          raise SystemExit("Excedido MAX_TAR_TOTAL_BYTES")
+                      files += 1
+                      if files > MAX_TAR_FILES:
+                          raise SystemExit("Excedido MAX_TAR_FILES")
+                  if len(parts) == 2 and parts[1] not in ("Dockerfile", "nginx.conf", "dist"):
+                      raise SystemExit(f"Entrada não permitida na allowlist de web/: {raw!r}")
+                  if len(parts) >= 3 and parts[1] != "dist":
+                      raise SystemExit(f"Subcaminho não permitido na allowlist de web/: {raw!r}")
+                  seen_top.add(norm)
+
+          for required in ("web/Dockerfile", "web/nginx.conf", "web/dist/index.html"):
+              if required not in seen_top:
+                  raise SystemExit(f"Item obrigatório ausente no TAR: {required}")
+
+          print(f"Bundle R14.15 compatível: entries={entries} dirs={dirs} files={files} raw_bytes={total_bytes} tar_bytes={exp_size}")
+          PY
+
+          echo "sha256=${SHA256}" >> "$GITHUB_OUTPUT"
+          echo "size=${SIZE}" >> "$GITHUB_OUTPUT"
+          echo "Package prepared: sha256=${SHA256} size=${SIZE}"
+
+      - name: Upload packaged web bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-bundle
+          path: ${{ runner.temp }}/web-bundle.tar.gz
+          retention-days: 1
+          if-no-files-found: error
+
+  deploy-production:
+    name: Deploy Frontend to VPS (R14.15)
+    needs: build-and-package
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+
+    steps:
+      - name: Enforce main branch
+        env:
+          CURRENT_REF: ${{ github.ref }}
+        run: |
+          if [ "$CURRENT_REF" != "refs/heads/main" ]; then
+            echo "::error::Deploy de produção permitido somente na branch 'main' (ref atual: '$CURRENT_REF')."
+            exit 1
+          fi
+
+      - name: Download packaged web bundle artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: web-bundle
+          path: ${{ runner.temp }}/artifact
+
+      - name: Verify bundle integrity against build job outputs
+        env:
+          EXPECTED_SHA256: ${{ needs.build-and-package.outputs.sha256 }}
+          EXPECTED_SIZE: ${{ needs.build-and-package.outputs.size }}
+        run: |
+          set -euo pipefail
+          BUNDLE="${RUNNER_TEMP}/artifact/web-bundle.tar.gz"
+          if [ ! -f "$BUNDLE" ] || [ -L "$BUNDLE" ]; then
+            echo "::error::Artefato web-bundle.tar.gz ausente."
+            exit 1
+          fi
+          ACTUAL_SHA256="$(sha256sum "$BUNDLE" | awk '{print $1}')"
+          ACTUAL_SIZE="$(stat -c '%s' "$BUNDLE")"
+
+          if [[ ! "$ACTUAL_SHA256" =~ ^[0-9a-f]{64}$ ]] || [ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]; then
+            echo "::error::Divergência de SHA-256 no artefato baixado."
+            exit 1
+          fi
+          if [[ ! "$ACTUAL_SIZE" =~ ^[1-9][0-9]{0,9}$ ]] || [ "$ACTUAL_SIZE" != "$EXPECTED_SIZE" ]; then
+            echo "::error::Divergência de tamanho no artefato baixado."
+            exit 1
+          fi
+          echo "Artifact integrity verified: sha256=${ACTUAL_SHA256} size=${ACTUAL_SIZE}"
+
+      - name: Prepare strict SSH configuration and deploy via R14.15 stdin stream
+        id: ssh_deploy
+        env:
+          VPS_SSH_HOST: ${{ secrets.VPS_SSH_HOST }}
+          VPS_SSH_USER: ${{ secrets.VPS_SSH_USER }}
+          VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          VPS_SSH_KNOWN_HOSTS: ${{ secrets.VPS_SSH_KNOWN_HOSTS }}
+          VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
+          SHA256: ${{ needs.build-and-package.outputs.sha256 }}
+          SIZE: ${{ needs.build-and-package.outputs.size }}
+        run: |
+          set -Eeuo pipefail
+
+          SSH_DIR="${RUNNER_TEMP}/ssh"
+          cleanup_ssh_dir() {
+            if [ -d "${SSH_DIR:-}" ]; then
+              find "$SSH_DIR" -type f -exec shred -u {} \; 2>/dev/null || true
+              rm -rf "$SSH_DIR"
+            fi
+          }
+          trap 'rc=$?; trap - EXIT INT TERM HUP; cleanup_ssh_dir; exit "$rc"' EXIT
+          trap 'trap - EXIT INT TERM HUP; cleanup_ssh_dir; exit 130' INT
+          trap 'trap - EXIT INT TERM HUP; cleanup_ssh_dir; exit 143' TERM
+          trap 'trap - EXIT INT TERM HUP; cleanup_ssh_dir; exit 129' HUP
+
+          for var_name in VPS_SSH_HOST VPS_SSH_USER VPS_SSH_PRIVATE_KEY VPS_SSH_KNOWN_HOSTS; do
+            if [ -z "${!var_name:-}" ]; then
+              echo "::error::Secret obrigatório não configurado: ${var_name}"
+              exit 1
+            fi
+          done
+
+          for single_line_var in VPS_SSH_HOST VPS_SSH_USER VPS_SSH_PORT; do
+            val="${!single_line_var:-}"
+            if [[ "$val" == *$'\r'* || "$val" == *$'\n'* ]]; then
+              echo "::error::Variável SSH contém CR/LF não permitido: ${single_line_var}"
+              exit 1
+            fi
+          done
+
+          if [ "$VPS_SSH_USER" = "root" ]; then
+            echo "::error::Uso de SSH como 'root' é proibido. Utilize usuário de deploy não privilegiado autorizado no sudoers."
+            exit 1
+          fi
+          if [[ ! "$VPS_SSH_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]; then
+            echo "::error::Nome de usuário SSH inválido."
+            exit 1
+          fi
+          if [[ ! "$VPS_SSH_HOST" =~ ^[A-Za-z0-9._:-]+$ ]]; then
+            echo "::error::Host SSH contém caracteres inválidos."
+            exit 1
+          fi
+
+          SSH_PORT="${VPS_SSH_PORT:-22}"
+          if [[ ! "$SSH_PORT" =~ ^[0-9]{1,5}$ ]] || (( SSH_PORT < 1 || SSH_PORT > 65535 )); then
+            echo "::error::Porta SSH inválida."
+            exit 1
+          fi
+
+          mkdir -p "$SSH_DIR"
+          chmod 700 "$SSH_DIR"
+
+          KEY_FILE="${SSH_DIR}/deploy_key"
+          KNOWN_HOSTS_FILE="${SSH_DIR}/known_hosts"
+          BUNDLE="${RUNNER_TEMP}/artifact/web-bundle.tar.gz"
+          LOG_FILE="${RUNNER_TEMP}/deploy-remote.log"
+
+          umask 077
+          printf '%s\n' "$VPS_SSH_PRIVATE_KEY" | tr -d '\r' > "$KEY_FILE"
+          printf '%s\n' "$VPS_SSH_KNOWN_HOSTS" | tr -d '\r' > "$KNOWN_HOSTS_FILE"
+          chmod 600 "$KEY_FILE" "$KNOWN_HOSTS_FILE"
+
+          if [ ! -s "$KNOWN_HOSTS_FILE" ]; then
+            echo "::error::VPS_SSH_KNOWN_HOSTS está vazio."
+            exit 1
+          fi
+
+          set +e
+          ssh -T \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$KNOWN_HOSTS_FILE" \
+            -o ConnectTimeout=20 \
+            -o ServerAliveInterval=30 \
+            -o ServerAliveCountMax=20 \
+            -i "$KEY_FILE" \
+            -p "$SSH_PORT" \
+            -- "${VPS_SSH_USER}@${VPS_SSH_HOST}" \
+            "sudo -n /usr/local/libexec/territorios/remote-deploy.sh deploy --target web --stream-tar --sha256 ${SHA256} --size ${SIZE}" \
+            < "$BUNDLE" 2>&1 | tee "$LOG_FILE"
+          SSH_RC=${PIPESTATUS[0]}
+          set -e
+
+          if [ "$SSH_RC" -ne 0 ]; then
+            echo "::error::Executor remoto retornou código ${SSH_RC}."
+            exit "$SSH_RC"
+          fi
+
+          if ! grep -Fxq '__REMOTE_DEPLOY_STARTED__' "$LOG_FILE" || ! grep -Fxq '__STREAM_VERIFIED__' "$LOG_FILE"; then
+            echo "::error::Marcadores esperados do protocolo --stream-tar não encontrados como linhas exatas na saída."
+            exit 1
+          fi
+
+      - name: Verify public frontend URL
+        env:
+          PUBLIC_HEALTH_URL: ${{ vars.PUBLIC_HEALTH_URL }}
+        run: |
+          set -euo pipefail
+          URL="${PUBLIC_HEALTH_URL:-https://observatoriocti.secti.ba.gov.br/territorios/}"
+          HTTP_CODE="$(curl -fsS --retry 3 --retry-delay 3 --retry-max-time 60 --retry-connrefused -o /dev/null -w '%{http_code}' --max-time 20 "$URL")"
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "::error::URL pública retornou HTTP ${HTTP_CODE}: ${URL}"
+            exit 1
+          fi
+          echo "Public healthcheck OK (HTTP ${HTTP_CODE}): ${URL}"
+
+      - name: Cleanup sensitive temporary files
+        if: always()
+        run: |
+          SSH_DIR="${RUNNER_TEMP}/ssh"
+          if [ -d "$SSH_DIR" ]; then
+            find "$SSH_DIR" -type f -exec shred -u {} \; 2>/dev/null || true
+            rm -rf "$SSH_DIR"
+          fi
+          rm -rf "${RUNNER_TEMP}/artifact" "${RUNNER_TEMP}/deploy-remote.log" || true
+
+      - name: Write deployment summary
+        if: always()
+        env:
+          DEPLOY_STATUS: ${{ job.status }}
+          SHA256: ${{ needs.build-and-package.outputs.sha256 }}
+          SIZE: ${{ needs.build-and-package.outputs.size }}
+          INPUT_REASON: ${{ github.event.inputs.reason }}
+        run: |
+          SAFE_REASON="$(python3 - <<'PY'
+          import os, re, unicodedata
+
+          raw = os.environ.get("INPUT_REASON", "")
+          raw = raw.replace("\r", " ").replace("\n", " ").replace("\t", " ")
+          cleaned = "".join(ch for ch in raw if unicodedata.category(ch)[0] != "C")
+          cleaned = re.sub(r'[|<>\`\\\[\]*_~#]+', ' ', cleaned)
+          cleaned = re.sub(r'\s+', ' ', cleaned).strip()[:200].strip()
+          print(cleaned if cleaned else "_não informado_")
+          PY
+          )"
+          {
+            echo "## Deploy Frontend — Produção (R14.15)"
+            echo ""
+            echo "| Campo | Valor |"
+            echo "|---|---|"
+            echo "| Status | \`${DEPLOY_STATUS}\` |"
+            echo "| Target | \`web\` (frontend-only) |"
+            echo "| Branch / Ref | \`${GITHUB_REF}\` |"
+            echo "| Commit SHA | \`${GITHUB_SHA}\` |"
+            echo "| Executor GitHub | \`${GITHUB_ACTOR}\` |"
+            echo "| SHA-256 do TAR | \`${SHA256}\` |"
+            echo "| Tamanho do TAR | \`${SIZE} bytes\` |"
+            echo "| Motivo | ${SAFE_REASON} |"
+          } >> "$GITHUB_STEP_SUMMARY"
