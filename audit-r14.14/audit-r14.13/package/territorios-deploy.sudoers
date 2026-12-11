@@ -1,0 +1,3 @@
+Defaults!/usr/local/libexec/territorios/remote-deploy.sh env_reset, !setenv, !use_pty
+secti-gustavo ALL=(root) NOPASSWD: /usr/local/libexec/territorios/remote-deploy.sh ^rollback$
+secti-gustavo ALL=(root) NOPASSWD: /usr/local/libexec/territorios/remote-deploy.sh ^deploy --target web --stream-tar --sha256 [0-9a-f]{64} --size [1-9][0-9]{0,9}$
